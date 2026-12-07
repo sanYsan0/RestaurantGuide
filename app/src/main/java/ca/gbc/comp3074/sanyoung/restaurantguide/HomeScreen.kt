@@ -32,7 +32,8 @@ fun HomeScreen(
             Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 TextButton(onClick = { onNavigate("Home") }) { Text("Home") }
                 TextButton(onClick = onAdd) { Text("Add") }
-                TextButton(onClick = onSeeAll) { Text("Restaurants") }
+                TextButton(onClick = onSeeAll) { Text("List") }
+                TextButton(onClick = { onNavigate("Map") }) { Text("Map") }
                 TextButton(onClick = { onNavigate("About") }) { Text("About") }
             }
         }

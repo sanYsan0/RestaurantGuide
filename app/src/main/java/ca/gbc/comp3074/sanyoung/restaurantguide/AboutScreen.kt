@@ -15,7 +15,9 @@ fun AboutScreen(onNavigate: (String) -> Unit) {
             Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 TextButton(onClick = { onNavigate("Home") }) { Text("Home") }
                 TextButton(onClick = { onNavigate("Add") }) { Text("Add") }
-                TextButton(onClick = { onNavigate("List") }) { Text("Restaurants") }
+                TextButton(onClick = { onNavigate("List") }) { Text("List") }
+                TextButton(onClick = { onNavigate("Map") }) { Text("Map") }
+                TextButton(onClick = { onNavigate("About") }) { Text("About") }
             }
         }
     ) { padding ->

@@ -45,6 +45,7 @@ fun AddRestaurantScreen(
         bottomBar = {
             Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(12.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 TextButton(onClick = { onNavigate("Home") }) { Text("Cancel") }
+                TextButton(onClick = { onNavigate("About") }) { Text("About") }
                 Button(onClick = {
                     if (name.isBlank() || address.isBlank() || phone.isBlank() || tags.isEmpty() || rating !in 1..5) {
                         showErrors = true

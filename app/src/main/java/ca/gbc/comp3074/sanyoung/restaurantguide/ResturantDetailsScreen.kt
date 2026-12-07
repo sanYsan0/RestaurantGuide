@@ -88,13 +88,7 @@ fun RestaurantDetailScreen(
                 }
             }, Modifier.fillMaxWidth()) { Text("View Full-Screen Map") }
             OutlinedButton(onClick = {
-                val uri = Uri.parse("google.navigation:q=${Uri.encode(restaurant.address)}")
-                val intent = Intent(Intent.ACTION_VIEW, uri).setPackage("com.google.android.apps.maps")
-                try {
-                    context.startActivity(intent)
-                } catch (_: Exception) {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${Uri.encode(restaurant.address)}")))
-                }
+                openRestaurantDirections(context, restaurant.address)
             }, Modifier.fillMaxWidth()) { Text("Get Directions from Current Location") }
             OutlinedButton(onClick = { showDeleteDialog = true }, Modifier.fillMaxWidth(), colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Red)) {
                 Text("Delete Restaurant")

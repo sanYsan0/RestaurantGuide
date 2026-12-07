@@ -57,8 +57,10 @@ fun RestaurantGuideApp() {
     }
 
     val navigate: (String) -> Unit = { destination ->
+        if (destination == "Add" || destination == "+") editingRestaurant = null
         screen = when (destination) {
-            "Saved", "List", "Map" -> "List"
+            "Saved", "List" -> "List"
+            "Map" -> "Map"
             "Add", "+" -> "Add"
             "About" -> "About"
             else -> "Home"
@@ -81,6 +83,7 @@ fun RestaurantGuideApp() {
             onNavigate = navigate,
             restaurants = databaseRestaurants
         )
+        "Map" -> RestaurantMapScreen(databaseRestaurants, navigate) { selectedRestaurant = it; screen = "Details" }
         "About" -> AboutScreen(onNavigate = navigate)
         "Details" -> {
             val selected = databaseRestaurants.firstOrNull { it.name == selectedRestaurant }
