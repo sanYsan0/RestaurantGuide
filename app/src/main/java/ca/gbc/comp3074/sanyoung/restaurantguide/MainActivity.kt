@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun RestaurantGuideApp() {
     var screen by remember { mutableStateOf("Splash") }
-    var selectedRestaurant by remember { mutableStateOf("") }
+    var selectedRestaurant by remember { mutableIntStateOf(0) }
     var editingRestaurant by remember { mutableStateOf<RestaurantEntity?>(null) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -41,7 +41,7 @@ fun RestaurantGuideApp() {
             address = item.address,
             phone = item.phone,
             notes = item.notes,
-            photo = item.photo
+            photo = item.photo, id = item.id, price = item.price
         )
     }
 
@@ -51,7 +51,7 @@ fun RestaurantGuideApp() {
     }
 
     BackHandler(enabled = screen == "Splash") {}
-    BackHandler(enabled = screen == "Details" || screen == "Add" || screen == "About" || screen == "Map") {
+    BackHandler(enabled = screen == "Details" || screen == "Add" || screen == "About" || screen == "Map" || screen == "SelectedMap") {
         screen = "Home"
         editingRestaurant = null
     }
@@ -84,18 +84,20 @@ fun RestaurantGuideApp() {
             restaurants = databaseRestaurants
         )
         "Map" -> RestaurantMapScreen(databaseRestaurants, navigate) { selectedRestaurant = it; screen = "Details" }
+        "SelectedMap" -> RestaurantMapScreen(databaseRestaurants.filter { it.id == selectedRestaurant }, navigate) { selectedRestaurant = it; screen = "Details" }
         "About" -> AboutScreen(onNavigate = navigate)
         "Details" -> {
-            val selected = databaseRestaurants.firstOrNull { it.name == selectedRestaurant }
+            val selected = databaseRestaurants.firstOrNull { it.id == selectedRestaurant }
             RestaurantDetailScreen(
-                restaurantName = selectedRestaurant,
+                restaurantName = selected?.name.orEmpty(),
                 databaseRestaurant = selected,
                 onNavigate = navigate,
+                onViewMap = { screen = "SelectedMap" },
                 onEdit = { editingRestaurant = selected; screen = "Add" },
                 onSaveRating = { vm.updateRating(selectedRestaurant, it) },
                 onDelete = {
                     vm.deleteRestaurant(selectedRestaurant)
-                    screen = "Home"
+                    screen = "List"
                     Toast.makeText(context, "Restaurant deleted", Toast.LENGTH_SHORT).show()
                 }
             )
@@ -106,10 +108,10 @@ fun RestaurantGuideApp() {
             onSave = { item ->
                 scope.launch {
                     try {
-                        vm.addRestaurant(item)
+                        selectedRestaurant = vm.addRestaurant(item)
                         Toast.makeText(context, "Restaurant saved", Toast.LENGTH_SHORT).show()
                         editingRestaurant = null
-                        screen = "Home"
+                        screen = "Details"
                     } catch (error: Exception) {
                         Toast.makeText(context, "Could not save restaurant: ${error.localizedMessage}", Toast.LENGTH_LONG).show()
                     }
