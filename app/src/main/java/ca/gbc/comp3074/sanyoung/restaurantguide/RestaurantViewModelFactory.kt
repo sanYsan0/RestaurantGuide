@@ -13,7 +13,7 @@ class RestaurantViewModelFactory(
         modelClass: Class<T>
     ): T {
         if (modelClass.isAssignableFrom(RestaurantViewModel::class.java)) {
-            return RestaurantViewModel(restaurantDao) as T
+            return RestaurantViewModel(RestaurantRepository(restaurantDao)) as T
         }
 
         throw IllegalArgumentException("Unknown ViewModel class")

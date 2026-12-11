@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class RestaurantViewModel(
-    private val restaurantDao: RestaurantDao
+    private val restaurantDao: RestaurantRepository
 ) : ViewModel() {
     val restaurants = restaurantDao.getAllRestaurants().stateIn(
         scope = viewModelScope,
@@ -16,9 +16,8 @@ class RestaurantViewModel(
     )
 
     // Suspend so the caller can wait for the database write before navigating.
-    suspend fun addRestaurant(restaurant: NewRestaurant) {
+    suspend fun addRestaurant(restaurant: NewRestaurant): Int {
         val existing = restaurant.id?.let { restaurantDao.getRestaurantById(it) }
-            ?: restaurantDao.getRestaurantByName(restaurant.name.trim())
         val entity = RestaurantEntity(
             id = existing?.id ?: 0,
             name = restaurant.name.trim(),
@@ -28,19 +27,21 @@ class RestaurantViewModel(
             phone = restaurant.phone.trim(),
             notes = restaurant.notes,
             photo = restaurant.photo,
-            isFavorite = existing?.isFavorite ?: false
+            isFavorite = existing?.isFavorite ?: false,
+            dateAdded = existing?.dateAdded ?: System.currentTimeMillis(),
+            reviewDate = System.currentTimeMillis(),
+            price = restaurant.price
         )
-        if (existing == null) restaurantDao.insertRestaurant(entity)
-        else restaurantDao.updateRestaurant(entity)
+        return restaurantDao.saveWithReview(entity)
     }
 
-    fun deleteRestaurant(name: String) = viewModelScope.launch {
-        restaurantDao.deleteRestaurantByName(name)
+    fun deleteRestaurant(id: Int) = viewModelScope.launch {
+        restaurantDao.deleteRestaurantById(id)
     }
 
 
-    fun updateRating(name: String, rating: Int) = viewModelScope.launch {
-        restaurantDao.updateRating(name, rating)
+    fun updateRating(id: Int, rating: Int) = viewModelScope.launch {
+        restaurantDao.updateRating(id, rating, System.currentTimeMillis())
     }
 
 }
