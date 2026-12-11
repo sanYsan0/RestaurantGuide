@@ -14,5 +14,8 @@ data class RestaurantEntity(
     val phone: String,
     val notes: String,
     val photo: String,
-    val isFavorite: Boolean = false
+    val isFavorite: Boolean = false,
+    @androidx.room.ColumnInfo(defaultValue = "0") val dateAdded: Long = System.currentTimeMillis(),
+    @androidx.room.ColumnInfo(defaultValue = "0") val reviewDate: Long = System.currentTimeMillis(),
+    @androidx.room.ColumnInfo(defaultValue = "''") val price: String = ""
 )
