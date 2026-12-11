@@ -21,6 +21,7 @@ fun RestaurantDetailScreen(
     onDelete: () -> Unit,
     databaseRestaurant: RestaurantEntity? = null,
     onEdit: () -> Unit = {},
+    onViewMap: () -> Unit = {},
     onSaveRating: ((Int) -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -51,9 +52,11 @@ fun RestaurantDetailScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            if (restaurant.photo.isNotBlank()) coil.compose.AsyncImage(model = restaurant.photo, contentDescription = restaurant.name, modifier = Modifier.fillMaxWidth().height(180.dp))
             Text(restaurant.name, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Text(restaurant.cuisines, color = green)
             Text(restaurant.address)
+            if (restaurant.price.isNotBlank()) Text("Price: ${restaurant.price}")
             Text("Phone: ${restaurant.phone}")
             Text("Description", fontWeight = FontWeight.Bold)
             Text(restaurant.notes.ifBlank { "No description added." })
@@ -80,13 +83,13 @@ fun RestaurantDetailScreen(
                 context.startActivity(Intent.createChooser(intent, "Share restaurant by email"))
             }, Modifier.fillMaxWidth()) { Text("Share by Email") }
             OutlinedButton(onClick = {
-                val uri = Uri.parse("geo:0,0?q=${Uri.encode(restaurant.address)}")
-                try {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-                } catch (_: Exception) {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/search/?api=1&query=${Uri.encode(restaurant.address)}")))
-                }
-            }, Modifier.fillMaxWidth()) { Text("View Full-Screen Map") }
+                try { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", restaurant.phone, null))) } catch (_: Exception) { android.widget.Toast.makeText(context, "No dialer available", 0).show() }
+            }, Modifier.fillMaxWidth()) { Text("Call Restaurant") }
+            OutlinedButton(onClick = {
+                val share = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, "${restaurant.name} — ${restaurant.address} — $rating/5") }
+                context.startActivity(Intent.createChooser(share, "Share restaurant"))
+            }, Modifier.fillMaxWidth()) { Text("Share via other apps") }
+            OutlinedButton(onClick = onViewMap, modifier = Modifier.fillMaxWidth()) { Text("View Full-Screen Map") }
             OutlinedButton(onClick = {
                 openRestaurantDirections(context, restaurant.address)
             }, Modifier.fillMaxWidth()) { Text("Get Directions from Current Location") }

@@ -20,7 +20,8 @@ data class NewRestaurant(
     val phone: String,
     val notes: String,
     val photo: String = "",
-    val id: Int? = null
+    val id: Int? = null,
+    val price: String = ""
 )
 
 @Composable
@@ -35,6 +36,15 @@ fun AddRestaurantScreen(
     var description by remember(initialRestaurant?.id) { mutableStateOf(initialRestaurant?.notes ?: "") }
     var rating by remember(initialRestaurant?.id) { mutableIntStateOf(initialRestaurant?.rating ?: 0) }
     var tagsText by remember(initialRestaurant?.id) { mutableStateOf(initialRestaurant?.cuisines ?: "") }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var photo by remember(initialRestaurant?.id) { mutableStateOf(initialRestaurant?.photo.orEmpty()) }
+    var price by remember(initialRestaurant?.id) { mutableStateOf(initialRestaurant?.price.orEmpty()) }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            try { context.contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION); photo = uri.toString() }
+            catch (_: Exception) { android.widget.Toast.makeText(context, "Unable to retain photo", android.widget.Toast.LENGTH_SHORT).show() }
+        }
+    }
     var newTag by remember { mutableStateOf("") }
     var showErrors by remember { mutableStateOf(false) }
     val green = Color(0xFF60AD65)
@@ -50,7 +60,7 @@ fun AddRestaurantScreen(
                     if (name.isBlank() || address.isBlank() || phone.isBlank() || tags.isEmpty() || rating !in 1..5) {
                         showErrors = true
                     } else {
-                        onSave(NewRestaurant(name.trim(), tags, rating, address.trim(), phone.trim(), description.trim(), id = initialRestaurant?.id))
+                        onSave(NewRestaurant(name.trim(), tags, rating, address.trim(), phone.trim(), description.trim(), photo = photo, id = initialRestaurant?.id, price = price))
                     }
                 }, colors = ButtonDefaults.buttonColors(containerColor = green)) {
                     Text(if (initialRestaurant == null) "Save Restaurant" else "Save Changes")
@@ -67,8 +77,14 @@ fun AddRestaurantScreen(
             OutlinedTextField(address, { address = it }, Modifier.fillMaxWidth(), label = { Text("Address *") }, isError = showErrors && address.isBlank())
             OutlinedTextField(phone, { phone = it }, Modifier.fillMaxWidth(), label = { Text("Phone number *") }, isError = showErrors && phone.isBlank(), singleLine = true)
             OutlinedTextField(description, { description = it }, Modifier.fillMaxWidth(), label = { Text("Description") }, minLines = 3)
+            if (photo.isNotBlank()) coil.compose.AsyncImage(model = photo, contentDescription = "Restaurant photo", modifier = Modifier.fillMaxWidth().height(150.dp))
+            OutlinedButton(onClick = { picker.launch(arrayOf("image/*")) }) { Text("Choose photo") }
+            Text("Price range")
+            Row { (1..4).forEach { n -> FilterChip(selected = price == "$".repeat(n), onClick = { price = "$".repeat(n) }, label = { Text("$".repeat(n)) }) } }
+            Text("Include street number, street, city and postal code for accurate directions.", color = Color.Gray)
             Text("Tags *", fontWeight = FontWeight.Bold)
             Text(if (tags.isEmpty()) "No tags added." else tags.joinToString(" · "), color = Color.Gray)
+            OutlinedTextField(tagsText, { tagsText = it }, Modifier.fillMaxWidth(), label = { Text("Edit tags (comma separated)") })
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(newTag, { newTag = it }, Modifier.weight(1f), label = { Text("Add a tag") }, singleLine = true)
                 Button(onClick = {
