@@ -1,6 +1,8 @@
 package ca.gbc.comp3074.sanyoung.restaurantguide
 
+import coil.compose.AsyncImage
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,8 +26,9 @@ import ca.gbc.comp3074.sanyoung.restaurantguide.ui.theme.RestaurantGuideTheme
 fun HomeScreen(
     onSeeAll: () -> Unit,
     onAdd: () -> Unit,
-    onRestaurantClick: (String) -> Unit,
-    onNavigate: (String) -> Unit
+    onRestaurantClick: (Int) -> Unit,
+    onNavigate: (String) -> Unit,
+    addedRestaurants: List<NewRestaurant> = emptyList()
 ) {
     val green = Color(0xFF60AD65)
 
@@ -164,16 +167,16 @@ fun HomeScreen(
                 )
 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    listOf("All", "Italian", "Japanese", "Thai")
+                    (listOf("All", "Italian", "Japanese", "Thai") + addedRestaurants.flatMap { it.cuisines }).distinct()
                         .forEach { label ->
                             val selected = category == label
 
                             Surface(
                                 onClick = { category = label },
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.widthIn(min = 76.dp),
                                 shape = RoundedCornerShape(24.dp),
                                 color = if (selected) {
                                     green
@@ -220,68 +223,21 @@ fun HomeScreen(
                 }
             }
 
-            val showPiano = matchesHomeSearch(
-                "Piano Piano", "Italian · Pasta", search, category
-            )
-            val showCoffee = matchesHomeSearch(
-                "Fahrenheit Coffee", "Cafe · Coffee", search, category
-            )
-            val showPai = matchesHomeSearch(
-                "Pai Northern Thai", "Thai · Curry", search, category
-            )
-            val showImanishi = matchesHomeSearch(
-                "Imanishi", "Japanese", search, category
-            )
-
-            if (showPiano) {
-                RestaurantCard(
-                    name = "Piano Piano",
-                    tags = "Italian · Pasta",
-                    rating = "5.0",
-                    imageRes = R.drawable.piano_piano,
-                    onClick = { onRestaurantClick("Piano Piano") }
-                )
-            }
-
-            if (showCoffee) {
-                RestaurantCard(
-                    name = "Fahrenheit Coffee",
-                    tags = "Cafe · Coffee",
-                    rating = "4.6",
-                    imageRes = R.drawable.fahrenheit_coffee,
-                    onClick = {
-                        onRestaurantClick("Fahrenheit Coffee")
+            val results = addedRestaurants.filter { matchesHomeSearch(it.name, it.cuisines.joinToString(" · "), search, category) }
+            if (results.isEmpty()) Text(if (addedRestaurants.isEmpty()) "No restaurants yet. Add your first restaurant!" else "No restaurants found.", color = Color.Gray)
+            results.forEach { item ->
+                OutlinedCard(onClick = { item.id?.let(onRestaurantClick) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.outlinedCardColors(containerColor = Color(0xFFFAFAFA))) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        if (item.photo.isNotBlank()) AsyncImage(model = item.photo, contentDescription = item.name, modifier = Modifier.size(64.dp), contentScale = ContentScale.Crop)
+                        else Image(painterResource(R.drawable.restaurant_logo), contentDescription = null, modifier = Modifier.size(64.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(item.name, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text(item.cuisines.joinToString(" · "), color = Color.Gray, fontSize = 12.sp)
+                            Text("★ ${item.rating}", color = Color(0xFFE5A000), fontSize = 12.sp)
+                            Text(item.address, color = Color.Gray, fontSize = 11.sp)
+                        }
                     }
-                )
-            }
-
-            if (showPai) {
-                RestaurantCard(
-                    name = "Pai Northern Thai",
-                    tags = "Thai · Curry",
-                    rating = "4.5",
-                    imageRes = R.drawable.pai_northern_thai,
-                    onClick = {
-                        onRestaurantClick("Pai Northern Thai")
-                    }
-                )
-            }
-
-            if (showImanishi) {
-                RestaurantCard(
-                    name = "Imanishi",
-                    tags = "Japanese",
-                    rating = "4.6",
-                    imageRes = R.drawable.imanishi,
-                    onClick = { onRestaurantClick("Imanishi") }
-                )
-            }
-
-            if (!showPiano && !showCoffee && !showPai && !showImanishi) {
-                Text(
-                    text = "No restaurants found.",
-                    color = Color.Gray
-                )
+                }
             }
         }
     }

@@ -159,9 +159,8 @@ fun AboutScreen(onNavigate: (String) -> Unit) {
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            AboutTeamRow("Isaac")
-            AboutTeamRow("Sanyoung")
-            AboutTeamRow("Judene")
+            AboutTeamRow("Isaac Natera")
+            AboutTeamRow("Sanyoung Yoon")
 
             Spacer(modifier = Modifier.height(20.dp))
         }

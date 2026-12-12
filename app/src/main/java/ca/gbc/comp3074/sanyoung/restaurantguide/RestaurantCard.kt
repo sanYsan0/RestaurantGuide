@@ -41,9 +41,7 @@ fun RestaurantCard(
     imageRes: Int,
     onClick: () -> Unit
 ) {
-    if (DeletedRestaurants.isDeleted(name)) {
-        return
-    }
+
 
     val saved = SavedRestaurants.isSaved(name)
 
