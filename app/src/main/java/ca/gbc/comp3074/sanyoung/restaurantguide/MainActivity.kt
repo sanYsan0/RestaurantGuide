@@ -56,12 +56,6 @@ fun RestaurantGuideApp() {
         editingRestaurant = null
     }
 
-    val openAdd: () -> Unit = {
-        formPreviousScreen = screen
-        restaurantToEdit = null
-        screen = "Add"
-    }
-
     val navigate: (String) -> Unit = { destination ->
         if (destination == "Add" || destination == "+") editingRestaurant = null
         screen = when (destination) {

@@ -111,4 +111,3 @@ fun RestaurantDetailScreen(
         )
     }
 }
-

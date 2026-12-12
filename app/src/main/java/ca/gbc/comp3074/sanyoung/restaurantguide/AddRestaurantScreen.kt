@@ -1,9 +1,9 @@
 package ca.gbc.comp3074.sanyoung.restaurantguide
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -67,17 +67,7 @@ fun AddRestaurantScreen(
                 }
             }
         }
-    }
-
-    BackHandler {
-        requestLeave()
-    }
-
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = Color.White,
-        contentColor = Color.Black
-    ) {
+    ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
